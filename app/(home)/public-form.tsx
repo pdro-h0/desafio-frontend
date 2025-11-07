@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Loader2Icon } from "lucide-react";
+import useRegisterIntention from "@/hooks/useRegisterIntention";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -30,6 +31,10 @@ type FormValues = z.infer<typeof formSchema>;
 
 const PublicForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [apiErrorMessage, setApiErrorMessage] = useState<string | undefined>(
+    undefined
+  );
+  const { mutateAsync: registerIntention } = useRegisterIntention();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -41,11 +46,24 @@ const PublicForm = () => {
     },
   });
 
-  async function onSubmit(values: FormValues) {
+  const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
-    console.log(values);
-    setIsSubmitting(false);
-  }
+    try {
+      await registerIntention({
+        name: values.name,
+        email: values.email,
+        companyName: values.companyName,
+        text: values.text,
+      });
+      form.reset();
+      setApiErrorMessage(undefined);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } catch (error: any) {
+      setApiErrorMessage(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
   return (
     <form className="space-y-6">
@@ -107,6 +125,7 @@ const PublicForm = () => {
           "Enviar"
         )}
       </Button>
+      {apiErrorMessage && <p className="text-red-500">{apiErrorMessage}</p>}
     </form>
   );
 };
