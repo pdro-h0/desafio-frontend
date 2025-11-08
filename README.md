@@ -1,3 +1,51 @@
+<p align="center">
+Este projeto foi feito no desafio da AGSistemas. <br/>
+</p>
+
+<p align="center">
+  <a href="#-tecnologias">Tecnologias</a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+  <a href="#-projeto">Projeto</a>
+</p>
+
+<br>
+
+## 🚀 Tecnologias
+
+Esse projeto foi desenvolvido com as seguintes tecnologias:
+
+- Next.js
+- Tanstack/react-query
+- React-hook-form
+- Zod
+- TailwindCSS
+- Shadcn/ui
+
+
+## 💻 Projeto
+
+Neste projeto eu realizei o frontend de uma aplicação que organiza clientes em filas de atendimento, gerencia múltiplas filas, prioriza atendimentos, envia notificações e fornece consulta dos clientes.
+
+---
+
+## 🤔 Instruções
+
+### Primeiros passos:
+
+Primeiramente baixe/clone o arquivo [backend](https://github.com/pdro-h0/desafio-backend), depois o frontend. No seu terminal, execute o seguinte comando na raiz da pasta criada:
+
+`npm install`
+
+Por fim:
+
+`npm run dev`
+
+---
+
+Feito com ♥ by Pedro Henrique
+
+---
+
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started
