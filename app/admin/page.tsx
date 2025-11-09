@@ -1,6 +1,7 @@
 "use client";
 
 import { useFetchIntentionList } from "@/hooks/useFetchIntentios";
+import { useProcessIntention } from "@/hooks/useProcessIntention";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,13 +11,18 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useProcessIntention } from "@/hooks/useProcessIntention";
+import AdminHeader from "./components/admin-header";
 
 export default function AdminPage() {
-  const { data, isLoading, isError, error } = useFetchIntentionList();
+  const {
+    data: intentions,
+    isLoading: isLoadingIntentions,
+    isError,
+    error,
+  } = useFetchIntentionList();
   const { mutate: processIntention } = useProcessIntention();
 
-  if (isLoading) {
+  if (isLoadingIntentions) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         Carregando...
@@ -28,7 +34,7 @@ export default function AdminPage() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-red-500">
-          Erro ao carregar intenções: {error.message}
+          Erro ao carregar dados: {error.message}
         </div>
       </div>
     );
@@ -36,10 +42,14 @@ export default function AdminPage() {
 
   return (
     <div className="container mx-auto py-8 px-4">
-      <h1 className="text-3xl font-bold mb-8">Painel Administrativo</h1>
-
+      <AdminHeader
+        route="/admin/dashboard"
+        title="Painel Administrativo"
+        buttonContent="Dashboard"
+      />
+      <h2 className="text-2xl font-semibold mb-4">Intenções Recentes</h2>
       <div className="grid gap-6">
-        {data?.map((intention) => (
+        {intentions?.map((intention) => (
           <Card key={intention.id} className="mb-4">
             <CardHeader>
               <div className="flex justify-between items-start">
@@ -48,7 +58,7 @@ export default function AdminPage() {
                   <CardDescription>{intention.companyName}</CardDescription>
                   <a
                     href={`mailto:${intention.email}`}
-                    className="text-blue-600 hover:underline"
+                    className="text-blue-600 hover:underline text-sm"
                   >
                     {intention.email}
                   </a>
@@ -70,12 +80,14 @@ export default function AdminPage() {
                 </span>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className="overflow-auto">
               <p className="whitespace-pre-line">{intention.text}</p>
             </CardContent>
             <CardFooter className="flex justify-end gap-2">
               <Button
+                className="cursor-pointer"
                 variant="outline"
+                size="sm"
                 disabled={intention.status === "approved"}
                 onClick={() =>
                   processIntention({ id: intention.id, status: "approved" })
@@ -84,7 +96,9 @@ export default function AdminPage() {
                 Aprovar
               </Button>
               <Button
+                className="cursor-pointer"
                 variant="destructive"
+                size="sm"
                 disabled={intention.status === "rejected"}
                 onClick={() =>
                   processIntention({ id: intention.id, status: "rejected" })
