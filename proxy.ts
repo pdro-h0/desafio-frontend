@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 const publicRoutes = [
-  { path: "/", whenAuthenticated: "redirect" },
-  { path: "/member/login", whenAuthenticated: "redirect" },
+  { path: "/", whenAuthenticated: "next", isAdmin: false },
+  { path: "/member/login", whenAuthenticated: "redirect", isAdmin: false },
+  { path: "/admin/login", whenAuthenticated: "redirect", isAdmin: true },
 ] as const;
 const REDIRECT_WHEN_NOT_AUTHENTICATED = "/";
 
@@ -11,8 +12,9 @@ export const proxy = (request: NextRequest) => {
   const path = request.nextUrl.pathname;
   const publicRoute = publicRoutes.find((route) => route.path === path);
   const authToken = request.cookies.get("token");
-  if (!authToken && publicRoute) return NextResponse.next();
-  if (!authToken && !publicRoute) {
+  const paramsToken = request.nextUrl.searchParams.get("token");
+  if (!authToken && !paramsToken && publicRoute) return NextResponse.next();
+  if (!authToken && !paramsToken && !publicRoute) {
     const redirectURL = request.nextUrl.clone();
     redirectURL.pathname = REDIRECT_WHEN_NOT_AUTHENTICATED;
     return NextResponse.redirect(redirectURL);
@@ -23,10 +25,10 @@ export const proxy = (request: NextRequest) => {
     publicRoute.whenAuthenticated === "redirect"
   ) {
     const redirectURL = request.nextUrl.clone();
-    redirectURL.pathname = "/admin";
+    redirectURL.pathname = publicRoute.isAdmin ? "/admin" : "/member";
     return NextResponse.redirect(redirectURL);
   }
-  if (authToken && !publicRoute) {
+  if (!authToken && !paramsToken && !publicRoute) {
     return NextResponse.next();
   }
   return NextResponse.next();
