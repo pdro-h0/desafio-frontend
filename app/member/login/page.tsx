@@ -15,7 +15,7 @@ const loginSchema = z.object({
 
 type LoginFormData = z.infer<typeof loginSchema>;
 
-export default function LoginPage() {
+const MemberLoginPage = () => {
   const [apiErrorMessage, setApiErrorMessage] = useState<string | undefined>(
     undefined
   );
@@ -122,4 +122,5 @@ export default function LoginPage() {
       </div>
     </div>
   );
-}
+};
+export default MemberLoginPage;
