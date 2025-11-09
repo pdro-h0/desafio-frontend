@@ -18,8 +18,6 @@ export const useAuthenticate = () => {
         const errorData = await response.json();
         throw new Error(errorData.error);
       }
-      const tokenObj = await response.json();
-      return tokenObj.token;
     },
   });
 };
